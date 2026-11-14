@@ -29,7 +29,7 @@ in
 
   imports = [    
     ./packages.nix
-    ./work
+    # ./work
     ../brews/apps.nix
   ] ++ (modules.importHomeModules ./modules) ++ (modules.importHomeModules ../brews);
 
@@ -150,6 +150,14 @@ in
 
     headroom-ai.enable = true;
 
+    obsidian-second-brain = {
+      enable = true;
+      claudeCode.enable = true;
+      codex.enable = true;
+      # Defaults to <home directory>/Obsidian/SecondBrain.
+      # vaultPath = "/absolute/path/to/your/vault";
+    };
+
     # Semantic code tools over MCP. Works standalone and alongside Headroom —
     # see the coexistence notes in modules/tools/serena/default.nix.
     serena.enable = true;
@@ -207,6 +215,7 @@ in
 
   programs.nushell = {
     enable = true;
+    loadSessionVariables = true;
     plugins = with pkgs.nushellPlugins; [
       # hcl
       query

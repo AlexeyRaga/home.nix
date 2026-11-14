@@ -14,6 +14,7 @@
     tmux
 
     clang
+    codex # OpenAI Codex
 
     delta # diff stuff, https://github.com/dandavison/delta
     difftastic # A structural diff that understands syntax.

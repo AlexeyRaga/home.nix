@@ -31,6 +31,8 @@
       "zed"
       "dockdoor"
       "obsidian"
+
+      "logi-options+"
     ];
 
     brews = [
@@ -57,7 +59,6 @@
         "Ionide.Ionide-fsharp"
         "jnoortheen.nix-ide"
         "JozefChmelar.compare"
-        "justusadam.language-haskell"
         "kmoritak.vscode-mermaid-snippets"
         "ms-azuretools.vscode-docker"
         "ms-dotnettools.csdevkit"

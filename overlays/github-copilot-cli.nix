@@ -6,7 +6,7 @@
 self: super:
 
 let
-  version = "1.0.80";
+  version = "1.0.97";
 
   sources = {
     "x86_64-linux" = {
@@ -23,7 +23,7 @@ let
     };
     "aarch64-darwin" = {
       name = "copilot-darwin-arm64";
-      hash = "sha256-I0a7aRmBwpl9ZcHFvDzvGu3cnt033LL5cLkRqll+WfY";
+      hash = "sha256-I0b7aRmBwpl9ZcHFvDzvGu3cnt033LL5cLkRqll+WfY";
     };
   };
 in

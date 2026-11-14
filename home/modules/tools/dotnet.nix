@@ -25,7 +25,10 @@ let
           mkdir -p $out
           export HOME=$TMPDIR
           ${commands}
-          cp -r $TMPDIR/.nuget $out/
+
+          if [ -d "$TMPDIR/.nuget" ]; then
+            cp -r "$TMPDIR/.nuget" "$out/"
+          fi
         '';
     };
 in

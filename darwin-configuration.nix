@@ -31,7 +31,7 @@ in
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
   system.stateVersion = 5;
-  ids.gids.nixbld = 30000;
+  # ids.gids.nixbld = 30000;
 
   # nixpkgs.config.allowBroken = true;
   nixpkgs.config.allowUnfree = true;
