@@ -14,7 +14,8 @@ tools.obsidian-second-brain = {
 ```
 
 The client flags default to false and can be enabled independently. Claude Code
-gets personal skills in `~/.claude/skills`; Codex gets them in `~/.agents/skills`
+gets personal skills in `~/.claude/skills`; Codex gets a linked bundle in
+`~/.agents/skills/obsidian-second-brain`
 (other agents supporting that shared directory can also discover them).
 Only the upstream Agent Skills command bundle is installed, including its shared
 `obsidian-core` toolkit. Claude-specific hooks, MCP servers, calendar integration,
@@ -28,8 +29,12 @@ open/create it in Obsidian, then use the `obsidian-init` skill to bootstrap it.
 
 Runtime tools are ripgrep, uv, Python 3.13, and Git. Python dependencies are resolved
 by uv on first use, which requires network access. Skills use absolute helper
-paths so they work outside the vault directory. Individual files are linked into
-writable directories so uv can create `.venv` alongside the shared toolkit.
+paths so they work outside the vault directory. Codex gets a whole-directory
+bundle link because it skips file-level `SKILL.md` symlinks. Its writable helper
+project lives under `~/.local/share/obsidian-second-brain/codex/obsidian-core`
+(relative to `xdg.dataHome` when customized). Claude keeps individual file links
+in writable skill directories. In both cases uv can create `.venv` alongside
+the shared toolkit.
 Existing manually installed skills at the same paths may need to be moved aside
 before Home Manager activation; unrelated skills coexist with this installation.
 

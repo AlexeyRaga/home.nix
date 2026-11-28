@@ -2,16 +2,29 @@
 
 let
   cfg = config.tools.obsidian-second-brain;
-  installSkills = directory: {
-    "${directory}" = {
-      source = "${pkgs.callPackage ./package.nix {
-        corePath = "${config.home.homeDirectory}/${directory}/obsidian-core";
-      }}/skills";
-      # Link individual files: uv needs writable directories for .venv and
-      # caches, and other independently installed skills must coexist here.
-      recursive = true;
+  installSkills = client: directory:
+    let
+      isCodex = client == "codex";
+      corePath = if isCodex then
+        "${config.xdg.dataHome}/obsidian-second-brain/codex/obsidian-core"
+      else "${config.home.homeDirectory}/${directory}/obsidian-core";
+      skills = pkgs.callPackage ./package.nix {
+        inherit corePath;
+      };
+    in {
+      "${directory}${lib.optionalString isCodex "/obsidian-second-brain"}" = {
+        source = "${skills}/skills";
+        # Codex follows folder symlinks, but skips symlinked SKILL.md files.
+        # Link the entire bundle for Codex; keep Claude's flat skill layout.
+        recursive = !isCodex;
+      };
+    } // lib.optionalAttrs isCodex {
+      "${corePath}" = {
+        source = "${skills}/skills/obsidian-core";
+        # uv needs writable directories for its project environment.
+        recursive = true;
+      };
     };
-  };
 in {
   options.tools.obsidian-second-brain = {
     enable = lib.mkEnableOption "Obsidian second brain skills and dependencies";
@@ -37,8 +50,8 @@ in {
     home.sessionVariables.OBSIDIAN_VAULT_PATH = cfg.vaultPath;
 
     home.file = lib.mkMerge [
-      (lib.mkIf cfg.claudeCode.enable (installSkills ".claude/skills"))
-      (lib.mkIf cfg.codex.enable (installSkills ".agents/skills"))
+      (lib.mkIf cfg.claudeCode.enable (installSkills "claude" ".claude/skills"))
+      (lib.mkIf cfg.codex.enable (installSkills "codex" ".agents/skills"))
     ];
   };
 }

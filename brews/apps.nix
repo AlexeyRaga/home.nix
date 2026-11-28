@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, user, ... }:
 
 {
   brews.apps = {
@@ -30,7 +30,6 @@
       "thebrowsercompany-dia" # web browser with AI
       "zed"
       "dockdoor"
-      "obsidian"
 
       "logi-options+"
     ];
@@ -38,6 +37,37 @@
     brews = [
       "mas" # Required for masApps installations
     ];
+  };
+
+  brews.obsidian = {
+    enable = true;
+    vaults.second-brain = {
+      path = "${user.home}/Documents/Obsidian/SecondBrain";
+      # Community plugin IDs to install and enable.
+      plugins = [
+        "callout-manager"
+        "cmdr"
+        "datacore"
+        "folder-notes"
+        "kanban-action-planner"
+        "mermaid-tools"
+        "notebook-navigator"
+        "obsidian-auto-link-title"
+        "obsidian-excalidraw-plugin"
+        "obsidian-git"
+        "obsidian-icon-folder"
+        "obsidian-importer"
+        "obsidian-kanban"
+        "obsidian-minimal-settings"
+        "obsidian-style-settings"
+        "obsidian42-brat"
+        "omnisearch"
+        "pretty-properties"
+        "tasknotes"
+        "templater-obsidian"
+        "url-into-selection"
+      ];
+    };
   };
 
   brews.vscode = {
