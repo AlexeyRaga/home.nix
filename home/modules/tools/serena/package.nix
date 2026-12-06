@@ -39,7 +39,7 @@
   # the pin. If it does happen, rebuild and paste the printed hash. First build
   # on a new system: leave it unset and Nix prints the real hash.
   wheelHashes ? {
-    aarch64-darwin = "sha256-L8Fp5WciMSAcrSaDDhIi93EUeq/C2GKcEvVJW1ROfzM=";
+    aarch64-darwin = "sha256-LdkXXG1xwItP7IjAMxU/SI8QTZKQW0fsGXpdHtgLTQ4=";
     # x86_64-linux   = "sha256-...="; # build on that system, paste printed hash
     # aarch64-linux  = "sha256-...=";
   },

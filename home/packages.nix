@@ -54,6 +54,9 @@
     mediainfo
     libmediainfo
 
-    # yt-dlp
+    yt-dlp
+
+    ffmpeg
+    openai-whisper
   ];
 }

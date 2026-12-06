@@ -154,7 +154,7 @@ in
       enable = true;
       claudeCode.enable = true;
       codex.enable = true;
-      # Defaults to <home directory>/Obsidian/SecondBrain.
+      # Defaults to <home directory>/Documents/Obsidian/SecondBrain.
       # vaultPath = "/absolute/path/to/your/vault";
     };
 

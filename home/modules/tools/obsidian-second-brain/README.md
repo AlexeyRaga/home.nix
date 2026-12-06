@@ -8,8 +8,8 @@ tools.obsidian-second-brain = {
   enable = true;
   claudeCode.enable = true;
   codex.enable = true;
-  # Optional; defaults to "${config.home.homeDirectory}/Obsidian/SecondBrain".
-  vaultPath = "/Users/alexey/Obsidian/SecondBrain";
+  # Optional; defaults to "${config.home.homeDirectory}/Documents/Obsidian/SecondBrain".
+  vaultPath = "/Users/alexey/Documents/Obsidian/SecondBrain";
 };
 ```
 

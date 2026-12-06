@@ -31,8 +31,8 @@ in {
 
     vaultPath = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/Obsidian/SecondBrain";
-      defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/Obsidian/SecondBrain"'';
+      default = "${config.home.homeDirectory}/Documents/Obsidian/SecondBrain";
+      defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/Documents/Obsidian/SecondBrain"'';
       description = "Absolute vault path exported as OBSIDIAN_VAULT_PATH. The vault is managed separately from Nix.";
     };
 

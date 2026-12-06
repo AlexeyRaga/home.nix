@@ -38,6 +38,7 @@ in
         user.email = cfg.userEmail;
         github.user = cfg.githubUser;
         init.defaultBranch = "main";
+        core.quotePath = false;
       };
 
       includes = map (x: { condition = "gitdir:~/${x}/"; path = "~/${x}/.gitconfig"; })
