@@ -13,52 +13,84 @@
    but check the page anyway.
 
 
-2. (MacOS only) Install [Homebrew](https://brew.sh/)
-   ```
-   $ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-   ```
-
-3. Clone this repository as your local `~/.nixpkgs` or,better, have your own fork.</br>
-
-4. :exclamation: Edit `flake.nix` and **specify your own user details**.
-
-5. :warning: Work config ([home/work/default.nix](./home/work/default.nix)) requires some passwords to be found in `1Password`. Review the config and update if needed. 
-
-6. Add your changes to `git`:
+2. Create a flake for your Mac using the [shared baseline example](#using-the-shared-baseline). If you fork this repo instead, add your own host under `hosts/` and register it in `flake.nix`; don't apply Alexey's host configuration to your machine.
+3. Install [Homebrew](https://brew.sh/) only if your host sets `homebrew.enable = true`. If you add the optional [work profile](./home/work/default.nix), review its 1Password integration before switching.
+4. In a Git-backed flake, stage new files with `git add` so Nix can see them. If `darwin-rebuild` is not installed yet, bootstrap it with:
    ```bash
-    $ git add .
+   sudo nix run --extra-experimental-features 'nix-command flakes' github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake .#work-mac
    ```
-   Annoyingly Nix flakes only include files tracked by Git, so be sure to add every file you want to be included in your configuration.
-
-7. Switch the profile:
-   ```bash
-    $ sudo nix run --extra-experimental-features 'nix-command flakes' nix-darwin/master#darwin-rebuild -- switch --flake .
-   ```
-
-At this point everything should be installed and the environment should be ready to rock.
-Restart the shell if you haven't paid attention to the prompt :)
-
-After your first successfful switch, you should be able to use just
-```bash
-$ sudo darwin-rebuild switch --flake .
-```
+   Replace `work-mac` with the name under `darwinConfigurations` in your flake.
 
 ## Updating the configuration
 
 Make changes to the configuration files and add them to `git`.
 Then run `sudo darwin-rebuild switch --flake .` to switch to the updated configuration.
 
+## Using the shared baseline
+
+This flake exports `lib.mkMac` alongside `darwinConfigurations`. It provides the shared macOS and Home Manager profiles without this profile app selections, Dock pins, wallpaper, Git identity, or work registry. Homebrew is opt-in. This repo host uses the same helper; you can keep your own hosts together in one repo, too. An import doesn't make other files in the source repo private, so keep sensitive settings in a separate private repo.
+
+In your own repo, create `flake.nix`:
+
+```nix
+{
+  inputs.baseline.url = "github:AlexeyRaga/home.nix";
+
+  outputs = { self, baseline }: {
+    darwinConfigurations.work-mac = baseline.lib.mkMac {
+      system = "aarch64-darwin";
+      user = {
+        name = "sam";
+        home = "/Users/sam";
+      };
+      modules = [ ./local.nix ];
+      homeModules = [ ./home.nix ];
+    };
+  };
+}
+```
+
+Create `local.nix` for nix-darwin settings:
+
+```nix
+{
+  system.stateVersion = 5;
+  system.defaults.dock.autohide = true;
+}
+```
+
+Create `home.nix` for Home Manager settings:
+
+```nix
+{
+  home.stateVersion = "26.05";
+  home.sessionVariables.EDITOR = "nano";
+}
+```
+
+Replace the example user, hostname (the `darwinConfigurations` key), and architecture with yours. For an existing installation, keep its current state versions rather than copying the example values. Both module lists are optional, but each host should explicitly set its compatibility versions somewhere in its configuration. To try a local checkout before pushing your baseline changes, replace the GitHub URL with `path:/absolute/path/to/home.nix` (the repo directory).
+
+Commit your `flake.lock` to pin the baseline. When you want to adopt upstream changes, run:
+
+```bash
+nix flake update baseline
+darwin-rebuild build --flake .#work-mac
+sudo darwin-rebuild switch --flake .#work-mac
+```
+
+Review the build and lockfile diff before switching. You don't need to merge upstream files into your repo.
+
 ## macOS apps
 
-Use [profiles/macbook/apps.nix](./profiles/macbook/apps.nix) to select and configure apps, or list simple Homebrew installs under `brews.apps`. App features are discovered in [`modules/apps/`](./modules/apps), but discovery does not turn on an app's `enable` option.
+Set `homebrew.enable = true` in your nix-darwin module if you want Homebrew apps. Select and configure apps as shown in [Alexey's app profile](./hosts/alexey-macbook/apps.nix), or list simple Homebrew installs under `brews.apps`. App features are discovered in [`modules/apps/`](./modules/apps), but discovery does not turn on an app's `enable` option.
 
 Keep an app's install and configuration in one feature module. A native nix-darwin module can declare `homebrew.casks` or `homebrew.brews`, use Nix dependencies from `pkgs`, and set user packages, files, defaults, or activation under `home-manager.users.${user.name}`. For an example that uses both Homebrew and Nix dependencies, see [the OpenCode feature](./modules/apps/opencode/default.nix).
 
-Homebrew cleanup is set to `zap`: removing an app from the generated Brewfile can uninstall it and remove associated data. Compare the Brewfile before switching after changes to app imports.
+Alexey's host opts into Homebrew cleanup with `zap`: removing an app from its generated Brewfile can uninstall it and remove associated data. The baseline doesn't enable cleanup. Compare the Brewfile before switching if your host opts in.
 
 ## Your system configuration
 
-Set system policy in the [MacBook profile](./profiles/macbook/default.nix) and app selection in its [app profile](./profiles/macbook/apps.nix). Edit user settings and packages in [home/default.nix](./home/default.nix) and [home/packages.nix](./home/packages.nix).
+Edit shared system policy in the [MacBook profile](./profiles/macbook/default.nix) and shared user settings and packages in [home/default.nix](./home/default.nix) and [home/packages.nix](./home/packages.nix). Put host-specific system, app, and user settings under [`hosts/`](./hosts), or in your own downstream repo.
 
 Feature modules all live under `modules/`, grouped by what they do rather than which backend evaluates them:
 

@@ -14,65 +14,12 @@
     devenv.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = inputs@{ self, nix-darwin, home-manager, nixpkgs, devenv }: 
-  let
-    # Create a special overlay that adds flake inputs to pkgs
-    inputsOverlay = final: prev: {
-      inputs = inputs;
+  outputs = inputs:
+    let
+      mkMac = import ./lib/mkMac.nix inputs;
+    in
+    {
+      lib.mkMac = mkMac;
+      darwinConfigurations = import ./hosts/alexey-macbook { inherit mkMac; };
     };
-    
-    overlays = [ inputsOverlay ] ++ (import ./overlays { inherit (nixpkgs) lib; });
-    
-    # Apply overlays to create a customized pkgs
-    pkgs = import nixpkgs {
-      system = "aarch64-darwin";
-      inherit overlays;
-      config.allowUnfree = true;
-    };
-    
-    # User configuration - define your user details here
-    user = {
-      name        = "alexey";
-      fullName    = "Alexey Raga";
-      email       = "alexey.raga@gmail.com";  # Replace with your actual email
-      home        = "/Users/alexey";
-      shell       = "zsh";
-      hostname    = "Alexeys-MacBook-Pro";  # System hostname for nix-darwin
-      
-      # Git-specific configurations
-      githubUser  = "AlexeyRaga";
-      gitWorkspaces = {
-        "src/ep" = {
-          user = {
-            email = "alexey.raga@educationperfect.com";
-            name = "AlexeyRaga";
-          };
-          core = { autocrlf = "input"; };
-        };
-        # Add more workspaces here as needed
-        # "src/personal" = {
-        #   user = {
-        #     email = "alexey.raga@gmail.com";
-        #     name = "Alexey Raga";
-        #   };
-        # };
-      };
-    };
-  in
-  {
-    darwinConfigurations.${user.hostname} = nix-darwin.lib.darwinSystem {
-      inherit pkgs;
-      specialArgs = { inherit inputs user; };
-      modules = [
-        ./profiles/macbook
-        home-manager.darwinModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.${user.name} = ./home;
-          home-manager.extraSpecialArgs = { inherit inputs user; };
-        }
-      ];
-    };
-  };
 }

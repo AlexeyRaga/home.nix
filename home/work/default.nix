@@ -3,7 +3,7 @@ let
   discover = import ../../lib/discover.nix { inherit lib; };
 in
 {
-  imports = [ ./aws.nix ] ++ discover { dir = ../../modules/work; };
+  imports = [ ./aws.nix ./ep-registry.nix ] ++ discover { dir = ../../modules/work; };
 
   home = {
     sessionVariables = {

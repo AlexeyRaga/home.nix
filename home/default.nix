@@ -1,5 +1,5 @@
 /* Main user-level configuration */
-{ lib, pkgs, user, ... }:
+{ lib, pkgs, ... }:
 let
   discover = import ../lib/discover.nix { inherit lib; };
   homeFeatures = dir: discover {
@@ -17,53 +17,12 @@ in
       experimental-features = nix-command flakes
   '';
 
-  # Add Nix registry entries
-  nix.registry = {
-    ep = {
-      from = {
-        type = "indirect";
-        id = "ep";
-      };
-      to = {
-        type = "git";
-        url = "ssh://git@github.com/educationperfect/ep-nix";
-      };
-    };
-  };
-
   imports = [ ./packages.nix ]
     ++ (homeFeatures ../modules/security)
     ++ (homeFeatures ../modules/desktop)
-    ++ [
-      ../modules/tools
-      # ./work
-    ];
+    ++ [ ../modules/tools ];
 
-  # secureEnv.onePassword = {
-  #   enable = true;
-    
-  #   sessionVariables = {
-  #     PRIVATE_GITHUB_TOKEN = {
-  #       account = "my.1password.com";
-  #       vault = "Private";
-  #       item = "Github Token";
-  #       field = "password";
-  #     };
-  #   };
-  # };
-
-  # Home Manager needs a bit of information about you and the
-  # paths it should manage.
-  home = {
-    wallpaper.file = ./config/wallpaper/drwho-best.jpeg;
-
-    sessionVariables = {
-      EDITOR = "vim";
-    };
-
-    sessionPath = [
-    ];
-  };
+  home.sessionVariables.EDITOR = lib.mkDefault "vim";
 
   fonts.fontconfig.enable = true;
 
@@ -127,9 +86,7 @@ in
   };
 
   tools = {
-    aws.enable = true;
-    dotnet.enable = true;
-    skim.enable = true;
+    skim.enable = lib.mkDefault true;
 
     # Comparable to jq / yq, but supports JSON, YAML, TOML, XML and CSV with zero runtime dependencies.
     dasel = {
@@ -137,42 +94,6 @@ in
       enableBashIntegration = true;
       enableZshIntegration = true;
     };
-
-    git = {
-      enable = true;
-      userName = user.fullName;
-      userEmail = user.email;
-      githubUser = user.githubUser;
-
-      workspaces = user.gitWorkspaces;
-    };
-
-    headroom-ai.enable = true;
-    omp.enable = true;
-    pi-coding-agent = {
-      enable = true;
-      plugins = [
-        "npm:pi-subagents"
-        "npm:pi-web-access"
-        "npm:@fenlyin/pi-subscription-usage"
-        "npm:@narumitw/pi-goal"
-        "npm:pi-polish"
-        "npm:pi-btw"
-        "npm:@narumitw/pi-statusline"
-      ];
-    };
-
-    obsidian-second-brain = {
-      enable = true;
-      claudeCode.enable = true;
-      codex.enable = true;
-      # Defaults to <home directory>/Documents/Obsidian/SecondBrain.
-      # vaultPath = "/absolute/path/to/your/vault";
-    };
-
-    # Semantic code tools over MCP. Works standalone and alongside Headroom —
-    # see the coexistence notes in ../modules/tools/serena/default.nix.
-    serena.enable = true;
   };
 
   programs.starship = {
@@ -251,7 +172,7 @@ in
 
     # this is to workaround zsh syntax highlighting slowness on copy/paste
     # https://github.com/zsh-users/zsh-syntax-highlighting/issues/295#issuecomment-214581607
-    initContent = ''
+    initContent = lib.mkOrder 1050 ''
       zstyle ':bracketed-paste-magic' active-widgets '.self-*'
     '';
 
@@ -274,16 +195,6 @@ in
       # theme = "robbyrussell";
     };
   };
-
-  # This value determines the Home Manager release that your
-  # configuration is compatible with. This helps avoid breakage
-  # when a new Home Manager release introduces backwards
-  # incompatible changes.
-  #
-  # You can update Home Manager without changing this value. See
-  # the Home Manager release notes for a list of state version
-  # changes in each release.
-  home.stateVersion = "26.05";
 
   targets.darwin.defaults = {
     NSGlobalDomain = {

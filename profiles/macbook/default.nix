@@ -7,24 +7,18 @@ let
   };
 in
 {
-  documentation.enable = false;
-  nixpkgs.hostPlatform = pkgs.system;
+  documentation.enable = lib.mkDefault false;
   system.primaryUser = user.name;
 
-  # Overlays are now applied in flake.nix before creating pkgs
-  # This ensures they're available everywhere consistently
-
   imports = (darwinFeatures ../../modules/security)
-    ++ [ ./apps.nix ]
     ++ (darwinFeatures ../../modules/desktop)
     ++ [ ../../modules/apps ];
 
-
-  programs.zsh.enable = true;
+  programs.zsh.enable = lib.mkDefault true;
 
   system.keyboard = {
-    enableKeyMapping = true;
-    remapCapsLockToControl = true;
+    enableKeyMapping = lib.mkDefault true;
+    remapCapsLockToControl = lib.mkDefault true;
   };
 
   environment = {
@@ -32,12 +26,6 @@ in
     systemPackages = [ pkgs.nixpkgs-fmt ];
   };
 
-  # Used for backwards compatibility, please read the changelog before changing.
-  # $ darwin-rebuild changelog
-  system.stateVersion = 5;
-  # ids.gids.nixbld = 30000;
-
-  # nixpkgs.config.allowBroken = true;
   nixpkgs.config.allowUnfree = true;
 
   # set up current user
@@ -47,17 +35,10 @@ in
   };
 
   homebrew = {
-    enable = true;
-    enableZshIntegration = true;
-    enableBashIntegration = true;
-
-    global.brewfile = true;
-    onActivation.cleanup = "zap";
+    enableZshIntegration = lib.mkDefault true;
+    enableBashIntegration = lib.mkDefault true;
+    global.brewfile = lib.mkDefault true;
   };
-
-  spotlight.excludePaths = [
-    "${user.home}/src"
-  ];
 
   nix = {
     # package = pkgs.nix;
@@ -70,20 +51,11 @@ in
 
     settings = {
       experimental-features = ["nix-command" "flakes"];
-      
-      max-jobs = 12;
-
-      # $ sysctl -n hw.ncpu
-      cores = 12;
       substituters = [
         "https://cache.nixos.org/"
         "https://nix-tools.cachix.org"
         "https://nix-community.cachix.org"
         "https://devenv.cachix.org"
-      ];
-
-      trusted-users = [
-        user.name
       ];
 
       trusted-public-keys = [
