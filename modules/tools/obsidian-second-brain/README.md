@@ -1,6 +1,6 @@
 # Obsidian second brain
 
-This Home Manager module is listed in [`modules/tools/default.nix`](../default.nix), which is imported by [`home/default.nix`](../../../home/default.nix).
+This Home Manager module is discovered by [`modules/tools/default.nix`](../default.nix), which is imported by [`home/default.nix`](../../../home/default.nix).
 The machine configuration enables both clients in `home/default.nix`:
 
 ```nix

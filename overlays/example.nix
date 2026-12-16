@@ -1,5 +1,5 @@
 # This overlay adds packages from flake inputs
-# Register new overlays explicitly in flake.nix.
+# Copy this template to a new .nix file to have it discovered automatically.
 
 self: super: 
 let

@@ -50,7 +50,7 @@ Then run `sudo darwin-rebuild switch --flake .` to switch to the updated configu
 
 ## macOS apps
 
-Use [profiles/macbook/apps.nix](./profiles/macbook/apps.nix) to select and configure apps, or list simple Homebrew installs under `brews.apps`. App features are imported explicitly in [modules/apps/default.nix](./modules/apps/default.nix).
+Use [profiles/macbook/apps.nix](./profiles/macbook/apps.nix) to select and configure apps, or list simple Homebrew installs under `brews.apps`. App features are discovered in [`modules/apps/`](./modules/apps), but discovery does not turn on an app's `enable` option.
 
 Keep an app's install and configuration in one feature module. A native nix-darwin module can declare `homebrew.casks` or `homebrew.brews`, use Nix dependencies from `pkgs`, and set user packages, files, defaults, or activation under `home-manager.users.${user.name}`. For an example that uses both Homebrew and Nix dependencies, see [the OpenCode feature](./modules/apps/opencode/default.nix).
 
@@ -67,6 +67,14 @@ Feature modules all live under `modules/`, grouped by what they do rather than w
 - [`modules/tools/`](./modules/tools) - CLI and development tools
 - [`modules/security/`](./modules/security) - Certificates and 1Password integration
 - [`modules/work/`](./modules/work) - Modules for the optional work profile
+
+### Discovery conventions
+
+- In `modules/apps/`, `modules/tools/`, and `modules/work/`, add a `.nix` file or a feature directory with a `default.nix`. Apps are native nix-darwin modules; tools and work modules are native Home Manager modules.
+- In the mixed `modules/desktop/` and `modules/security/` directories, `.nix` files and directories with `default.nix` are nix-darwin entry points. Use `.home.nix` or a directory with `home.nix` for a Home Manager entry point.
+- Discovery is alphabetical within each directory and does not descend into feature directories. Keep supporting files such as `package.nix` alongside the entry point inside a feature directory.
+- Drop an overlay into `overlays/` as a `.nix` file or directory with `default.nix`. The example is excluded, and the flake's inputs overlay still runs first.
+- Git-track new entry points and supporting files before running with `--flake .`.
 
 ## Modules overview
 

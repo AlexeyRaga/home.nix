@@ -21,10 +21,7 @@
       inputs = inputs;
     };
     
-    overlays = [
-      inputsOverlay
-      (import ./overlays/github-copilot-cli.nix)
-    ];
+    overlays = [ inputsOverlay ] ++ (import ./overlays { inherit (nixpkgs) lib; });
     
     # Apply overlays to create a customized pkgs
     pkgs = import nixpkgs {

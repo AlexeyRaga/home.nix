@@ -294,9 +294,10 @@ in
         text = encodeShortcuts (attrsets.collect (s: s ? id) cfg);
       };
     in {
-      system.activationScripts.postActivation.text = lib.optionalString cfg.enable ''
+      # Preserve the order after Home Manager and Spotlight, independent of discovery order.
+      system.activationScripts.postActivation.text = lib.mkAfter (lib.optionalString cfg.enable ''
         # Configuring system shortcuts
         "${updateShortcuts}" "${shortcutsSpec}"
-      '';
+      '');
     };
 }

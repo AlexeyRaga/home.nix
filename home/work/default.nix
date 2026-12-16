@@ -1,11 +1,9 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  discover = import ../../lib/discover.nix { inherit lib; };
+in
 {
-  imports = [
-    ./aws.nix
-    ../../modules/work/docker-login.nix
-    ../../modules/work/read-ecs-logs.nix
-    ../../modules/work/vault.nix
-  ];
+  imports = [ ./aws.nix ] ++ discover { dir = ../../modules/work; };
 
   home = {
     sessionVariables = {

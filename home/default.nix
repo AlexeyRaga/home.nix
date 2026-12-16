@@ -1,5 +1,13 @@
 /* Main user-level configuration */
-{ pkgs, user, ... }:
+{ lib, pkgs, user, ... }:
+let
+  discover = import ../lib/discover.nix { inherit lib; };
+  homeFeatures = dir: discover {
+    inherit dir;
+    entrypoint = "home.nix";
+    includeFile = lib.hasSuffix ".home.nix";
+  };
+in
 {
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -23,14 +31,13 @@
     };
   };
 
-  imports = [
-    ./packages.nix
-    ../modules/security/onePassword.nix
-    ../modules/desktop/wallpaper.nix
-    ../modules/desktop/plists.nix
-    ../modules/tools
-    # ./work
-  ];
+  imports = [ ./packages.nix ]
+    ++ (homeFeatures ../modules/security)
+    ++ (homeFeatures ../modules/desktop)
+    ++ [
+      ../modules/tools
+      # ./work
+    ];
 
   # secureEnv.onePassword = {
   #   enable = true;

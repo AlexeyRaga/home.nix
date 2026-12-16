@@ -1,4 +1,11 @@
-{ pkgs, user, ... }:
+{ lib, pkgs, user, ... }:
+let
+  discover = import ../../lib/discover.nix { inherit lib; };
+  darwinFeatures = dir: discover {
+    inherit dir;
+    includeFile = name: !(lib.hasSuffix ".home.nix" name);
+  };
+in
 {
   documentation.enable = false;
   nixpkgs.hostPlatform = pkgs.system;
@@ -7,15 +14,10 @@
   # Overlays are now applied in flake.nix before creating pkgs
   # This ensures they're available everywhere consistently
 
-  imports = [
-    ../../modules/security/certificates.nix
-    ./apps.nix
-    ../../modules/desktop/dock.nix
-    ../../modules/desktop/preferences.nix
-    ../../modules/desktop/spotlight.nix
-    ../../modules/desktop/shortcuts.nix
-    ../../modules/apps
-  ];
+  imports = (darwinFeatures ../../modules/security)
+    ++ [ ./apps.nix ]
+    ++ (darwinFeatures ../../modules/desktop)
+    ++ [ ../../modules/apps ];
 
 
   programs.zsh.enable = true;

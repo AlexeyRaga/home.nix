@@ -1,19 +1,7 @@
+{ lib, ... }:
+let
+  discover = import ../../lib/discover.nix { inherit lib; };
+in
 {
-  imports = [
-    ./apps.nix
-    ./antigravity.nix
-    ./boring-notch.nix
-    ./claude.nix
-    ./hermes.nix
-    ./ice.nix
-    ./input-source-pro
-    ./iterm2
-    ./meetingbar.nix
-    ./obsidian
-    ./opencode
-    ./rancher.nix
-    ./raycast.nix
-    ./rectangle.nix
-    ./vscode.nix
-  ];
+  imports = discover { dir = ./.; };
 }
