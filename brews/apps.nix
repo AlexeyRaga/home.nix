@@ -30,7 +30,6 @@
       "thebrowsercompany-dia" # web browser with AI
       "zed"
       "dockdoor"
-
       "logi-options+"
     ];
 
@@ -39,13 +38,25 @@
     ];
   };
 
+  brews.hermes.enable = true;
+
+  brews.opencode = {
+    enable = true;
+    plugins = [
+      "oh-my-opencode-slim@3.0.9"
+      "@tarquinen/opencode-dcp@3.2.2"
+      "@slkiser/opencode-quota@6.3.0"
+    ];
+    tools.enable = true;
+  };
+
   brews.obsidian = {
     enable = true;
     vaults.second-brain = {
       path = "${user.home}/Documents/Obsidian/SecondBrain";
       # Community plugin IDs to install and enable.
       plugins = [
-        "callout-manager"
+        "callout-studio"
         "cmdr"
         "datacore"
         "folder-notes"

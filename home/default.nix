@@ -149,6 +149,19 @@ in
     };
 
     headroom-ai.enable = true;
+    omp.enable = true;
+    pi-coding-agent = {
+      enable = true;
+      plugins = [
+        "npm:pi-subagents"
+        "npm:pi-web-access"
+        "npm:@fenlyin/pi-subscription-usage"
+        "npm:@narumitw/pi-goal"
+        "npm:pi-polish"
+        "npm:pi-btw"
+        "npm:@narumitw/pi-statusline"
+      ];
+    };
 
     obsidian-second-brain = {
       enable = true;
@@ -256,7 +269,7 @@ in
         "git-extras"
         "git"
         "gitfast"
-        "github"
+        "gh"
         "z"
       ];
       # theme = "robbyrussell";
