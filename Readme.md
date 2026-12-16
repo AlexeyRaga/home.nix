@@ -14,7 +14,7 @@
 
 
 2. Create a flake for your Mac using the [shared baseline example](#using-the-shared-baseline). If you fork this repo instead, add your own host under `hosts/` and register it in `flake.nix`; don't apply Alexey's host configuration to your machine.
-3. Install [Homebrew](https://brew.sh/) only if your host sets `homebrew.enable = true`. If you add the optional [work profile](./home/work/default.nix), review its 1Password integration before switching.
+3. Install [Homebrew](https://brew.sh/) only if your host sets `homebrew.enable = true`.
 4. In a Git-backed flake, stage new files with `git add` so Nix can see them. If `darwin-rebuild` is not installed yet, bootstrap it with:
    ```bash
    sudo nix run --extra-experimental-features 'nix-command flakes' github:nix-darwin/nix-darwin#darwin-rebuild -- switch --flake .#work-mac
@@ -98,11 +98,10 @@ Feature modules all live under `modules/`, grouped by what they do rather than w
 - [`modules/desktop/`](./modules/desktop) - Dock, preferences, shortcuts, Spotlight, wallpaper, and plist management
 - [`modules/tools/`](./modules/tools) - CLI and development tools
 - [`modules/security/`](./modules/security) - Certificates and 1Password integration
-- [`modules/work/`](./modules/work) - Modules for the optional work profile
 
 ### Discovery conventions
 
-- In `modules/apps/`, `modules/tools/`, and `modules/work/`, add a `.nix` file or a feature directory with a `default.nix`. Apps are native nix-darwin modules; tools and work modules are native Home Manager modules.
+- In `modules/apps/` and `modules/tools/`, add a `.nix` file or a feature directory with a `default.nix`. Apps are native nix-darwin modules; tools are native Home Manager modules.
 - In the mixed `modules/desktop/` and `modules/security/` directories, `.nix` files and directories with `default.nix` are nix-darwin entry points. Use `.home.nix` or a directory with `home.nix` for a Home Manager entry point.
 - Discovery is alphabetical within each directory and does not descend into feature directories. Keep supporting files such as `package.nix` alongside the entry point inside a feature directory.
 - Drop an overlay into `overlays/` as a `.nix` file or directory with `default.nix`. The example is excluded, and the flake's inputs overlay still runs first.
