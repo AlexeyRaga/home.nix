@@ -16,16 +16,15 @@
 
   outputs = inputs@{ self, nix-darwin, home-manager, nixpkgs, devenv }: 
   let
-    # Import modules lib for overlay discovery
-    modules = import ./lib/modules.nix { lib = nixpkgs.lib; };
-    
     # Create a special overlay that adds flake inputs to pkgs
     inputsOverlay = final: prev: {
       inputs = inputs;
     };
     
-    # Auto-discover all overlays from the overlays directory
-    overlays = [ inputsOverlay ] ++ (modules.discoverOverlays ./overlays);
+    overlays = [
+      inputsOverlay
+      (import ./overlays/github-copilot-cli.nix)
+    ];
     
     # Apply overlays to create a customized pkgs
     pkgs = import nixpkgs {
@@ -68,7 +67,7 @@
       inherit pkgs;
       specialArgs = { inherit inputs user; };
       modules = [
-        ./darwin-configuration.nix
+        ./profiles/macbook
         home-manager.darwinModules.home-manager
         {
           home-manager.useGlobalPkgs = true;

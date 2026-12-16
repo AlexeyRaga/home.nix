@@ -1,13 +1,11 @@
-{ config, lib, pkgs, userConfig, ... }:
-
-let
-
-  modules = import ../../lib/modules.nix {inherit lib;};
-in
+{ pkgs, ... }:
 {
   imports = [
     ./aws.nix
-  ] ++ (modules.importHomeModules ./modules);
+    ../../modules/work/docker-login.nix
+    ../../modules/work/read-ecs-logs.nix
+    ../../modules/work/vault.nix
+  ];
 
   home = {
     sessionVariables = {

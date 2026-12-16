@@ -1,9 +1,5 @@
 /* Main user-level configuration */
-{ config, lib, pkgs, user, ... }:
-
-let
-  modules = import ../lib/modules.nix {inherit lib;};
-in
+{ pkgs, user, ... }:
 {
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -27,13 +23,14 @@ in
     };
   };
 
-  imports = [    
+  imports = [
     ./packages.nix
+    ../modules/security/onePassword.nix
+    ../modules/desktop/wallpaper.nix
+    ../modules/desktop/plists.nix
+    ../modules/tools
     # ./work
-    ../brews/apps.nix
-  ] ++ (modules.importHomeModules ./modules) ++ (modules.importHomeModules ../brews);
-
-  # App configurations are now in brews/shared-config.nix and imported automatically
+  ];
 
   # secureEnv.onePassword = {
   #   enable = true;
@@ -59,11 +56,6 @@ in
 
     sessionPath = [
     ];
-
-    keyboard = {
-      enableKeyMapping = true;
-      remapCapsLockToControl = true;
-    };
   };
 
   fonts.fontconfig.enable = true;
@@ -172,7 +164,7 @@ in
     };
 
     # Semantic code tools over MCP. Works standalone and alongside Headroom —
-    # see the coexistence notes in modules/tools/serena/default.nix.
+    # see the coexistence notes in ../modules/tools/serena/default.nix.
     serena.enable = true;
   };
 

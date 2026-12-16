@@ -1,5 +1,5 @@
 # This overlay adds packages from flake inputs
-# It runs first (00- prefix) so other overlays can override if needed
+# Register new overlays explicitly in flake.nix.
 
 self: super: 
 let

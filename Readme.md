@@ -1,8 +1,6 @@
-# Home Manager Nix configuration
+# macOS Nix configuration
 
-It uses [nix-darwin](https://github.com/LnL7/nix-darwin) and [home-manager](https://github.com/nix-community/home-manager) to set up and manage the user's home environment.
-
-This Readme is currently MacOS-centric.
+[nix-darwin](https://github.com/LnL7/nix-darwin) is the single entry point. It manages system settings and Homebrew and runs [Home Manager](https://github.com/nix-community/home-manager) for the primary user.
 
 ## Installation
 
@@ -50,22 +48,25 @@ $ sudo darwin-rebuild switch --flake .
 Make changes to the configuration files and add them to `git`.
 Then run `sudo darwin-rebuild switch --flake .` to switch to the updated configuration.
 
-## Note on integration with Homebrew
+## macOS apps
 
-This configuration manages some MacOS applications as `Homebrew` packages via [brews/apps.nix](./brews/apps.nix) file.
-Use [brews/apps.nix](./brews/apps.nix) to specify which packages should be installed via `brew` and Nix will handle the rest.
+Use [profiles/macbook/apps.nix](./profiles/macbook/apps.nix) to select and configure apps, or list simple Homebrew installs under `brews.apps`. App features are imported explicitly in [modules/apps/default.nix](./modules/apps/default.nix).
+
+Keep an app's install and configuration in one feature module. A native nix-darwin module can declare `homebrew.casks` or `homebrew.brews`, use Nix dependencies from `pkgs`, and set user packages, files, defaults, or activation under `home-manager.users.${user.name}`. For an example that uses both Homebrew and Nix dependencies, see [the OpenCode feature](./modules/apps/opencode/default.nix).
+
+Homebrew cleanup is set to `zap`: removing an app from the generated Brewfile can uninstall it and remove associated data. Compare the Brewfile before switching after changes to app imports.
 
 ## Your system configuration
 
-A couple of entry points to tune your config:
+Set system policy in the [MacBook profile](./profiles/macbook/default.nix) and app selection in its [app profile](./profiles/macbook/apps.nix). Edit user settings and packages in [home/default.nix](./home/default.nix) and [home/packages.nix](./home/packages.nix).
 
-- [home/packages.nix](./home/packages.nix) - Packages to install
-- [home/default.nix](./home/default.nix) - Your main home "configuration": what programs and services are enabled, how shell is set up, etc.
+Feature modules all live under `modules/`, grouped by what they do rather than which backend evaluates them:
 
-MacOS specific:
-
-- [darwin/preferences.nix](./darwin/preferences.nix) - Global MacOS preferences and settings
-- [darwin/dock.nix](./darwin/dock.nix) - Configure your dock
+- [`modules/apps/`](./modules/apps) - Desktop apps and their installation and setup
+- [`modules/desktop/`](./modules/desktop) - Dock, preferences, shortcuts, Spotlight, wallpaper, and plist management
+- [`modules/tools/`](./modules/tools) - CLI and development tools
+- [`modules/security/`](./modules/security) - Certificates and 1Password integration
+- [`modules/work/`](./modules/work) - Modules for the optional work profile
 
 ## Modules overview
 
