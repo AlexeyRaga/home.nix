@@ -39,6 +39,7 @@
   };
 
   brews.hermes.enable = true;
+  brews.orca.enable = true;
 
   brews.opencode = {
     enable = true;
